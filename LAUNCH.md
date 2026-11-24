@@ -76,14 +76,16 @@ is a technical one, and Vercel can pause a Hobby project that breaks them.
 
 Pro is $20 a month and also lifts the two limits Claude is working around:
 
-- cron once a day becomes once a minute, so failed background jobs retry
-  within a minute instead of waiting for the next upload or the 04:00 cron
+- cron once a day can become once a minute, so failed background jobs retry
+  promptly instead of waiting for the next upload or the 04:00 cron
 - functions get up to 800 seconds and 4 GB, which large ZIP exports want
 
 Vercel, **Settings, Billing**, upgrade the team. Then tell Claude, which changes
 one line in `vercel.json`.
 
-- [ ] On Pro
+- [x] On Pro since 2026-11-24. The job cron runs hourly, not every minute,
+  because each run wakes the Neon database and Neon Free caps compute hours.
+  The job and ZIP routes get 800 seconds.
 
 ### 7. Walk the funnel yourself
 
@@ -531,8 +533,8 @@ requires a postal address in the footer of any email like it:
    `BULK_EMAIL_DAILY_LIMIT` when you upgrade.
 
 Then try it: join one of your galleries on your phone, signed out, with your own email and
-the tick. The email comes at 9am the next day (on Vercel Hobby, at the first job run after
-that, which may be the 04:00 UTC cron; Pro, step 6, makes it on time). Check it is not in
+the tick. The email comes at 9am the next day, or within the hour after it, since the job
+cron runs hourly. Check it is not in
 spam, that the photos show, and that "Never email me a recap again" works. Hosts can turn the
 offer off per event in **Settings**.
 
@@ -744,7 +746,7 @@ of them, so sign-in codes always have room. Recaps past that go out the next day
 Resend to **Pro** only if that wait matters.
 
 **Check:** on your phone, signed out, join one of your galleries and leave your email with
-the tick. The email arrives the next morning, after the 04:00 UTC job on Hobby. Check it is
+the tick. The email arrives the next morning, within the hour after 9am. Check it is
 not in spam, the photos show, and "Never email me a recap again" works.
 
 ### 5. Nightly cleanup alarm: `CRON_HEARTBEAT_URL`
@@ -758,7 +760,7 @@ emails you when a night's ping does not arrive.
    made for you), then click the check to open it.
 3. Beside its name, **Edit**: name it `klik nightly cleanup`, **Save**.
 4. **Change Schedule…** → the **Cron** tab: **Cron Expression** `0 3 * * *`, **Time Zone**
-   `UTC`, **Grace Time** 2 hours (on Hobby a cron can run any time in its hour). **Save**.
+   `UTC`, **Grace Time** 2 hours. **Save**.
 5. Copy the **ping URL** shown on the check (`https://hc-ping.com/...`).
 6. Vercel: Type **Secret**, Key `CRON_HEARTBEAT_URL`, Value: the ping URL.
 7. Redeploy.

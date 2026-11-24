@@ -193,7 +193,7 @@ Three safety properties, all deliberate:
 
 `jobs` is a queue in Postgres (`drizzle/0016_jobs.sql`). A job is claimed by one `UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED)` statement, which is what makes it safe on `neon-http` with no transactions: the lock and the status change happen inside one statement. Failures retry at 30 seconds, then 2, 8 and 32 minutes, then land in `dead`, which is the state that alerts. A function killed mid-job leaves the row `running`; the next claim takes it back after 15 minutes.
 
-**How jobs run on the Hobby plan, which allows cron once a day.** The enqueue is the trigger. `kickJobRunner()`, called from `after()`, posts to `/api/jobs/run`, which answers 202 and drains in its own function for up to 280 seconds. `/api/cron/jobs` (daily at 04:00 UTC) schedules the daily jobs, prunes old rows and drains whatever a kick missed. It is safe to call every minute, so an external heartbeat can make retries prompt. On Pro, change its schedule to `* * * * *` and nothing else.
+**How jobs run.** The enqueue is the trigger. `kickJobRunner()`, called from `after()`, posts to `/api/jobs/run`, which answers 202 and drains in its own function for up to 780 seconds. `/api/cron/jobs` runs hourly at :10. It schedules the daily jobs from 04:00 UTC, prunes old rows and drains whatever a kick missed. It is safe to call every minute, but each run wakes the Neon database, so it stays hourly while Neon is on the Free plan.
 
 Two properties to keep when adding a job kind. Declare the payload in `JOB_PAYLOADS`, so a malformed job is refused at enqueue rather than dying unseen. And make the handler idempotent: a job can run twice, because a reclaimed stale job may have done some of its work before it was killed.
 
@@ -406,5 +406,5 @@ Bring the database up with `scripts/test-db.sh`. It creates a throwaway cluster 
 
 - `AUTH_SECRET` is absent from Vercel's **Preview** scope, so preview deployments fail to boot at module load.
 - Preview `DATABASE_URL` points at **production**. The `R2_*` variables no longer do: `R2_BUCKET_NAME`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` were dropped from the Preview scope during the OPS-4 cutover on 2026-10-07 and deliberately not restored. A preview deployment that could write to the production media bucket was the worse state, and previews cannot boot anyway while `AUTH_SECRET` is missing. Restoring previews means fixing both, plus adding the preview origin to the bucket's CORS rule, or uploads will fail there even once it boots.
-- The project is on Vercel's **Hobby** plan, which Vercel licenses for non-commercial use only, and which limits cron to once a day. The job queue is built to work there (section 7), but a paid product belongs on Pro.
+- The project is on Vercel's **Pro** plan since 2026-11-24, which covers commercial use, cron down to once a minute and functions of up to 800 seconds. The job queue also works on Hobby (section 7).
 - No staging database. Seventeen migrations have gone straight to the only database that exists.
