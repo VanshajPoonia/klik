@@ -9,7 +9,7 @@ import { accountGuestAt, guestExport } from "@/lib/data-export";
 import { streamZip } from "@/lib/zip-stream";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 /**
  * TRS-2: a guest downloads everything they shared at one gallery, with a

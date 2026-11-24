@@ -17,7 +17,7 @@ export interface ZipItem {
  * A ZIP streamed straight from R2 to the browser, one object at a time, never
  * held in memory. Stored rather than compressed, because photos and videos are
  * already compressed and deflating them only costs time inside a function that
- * has five minutes.
+ * has 800 seconds.
  *
  * Used by the organizer's download and by share links, so a gallery comes out
  * named the same way whichever of them packed it.

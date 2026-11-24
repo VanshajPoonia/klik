@@ -25,8 +25,8 @@ export function buildDownloadBatches<T extends { sizeBytes: number }>(items: T[]
 /**
  * At or below this, a ZIP streams straight to the browser as before. Above it,
  * the dashboard prepares an export in the background instead (MED-7): a
- * streamed ZIP has to finish inside one function's five minutes, and 400 MB is
- * about what a slow connection can take in that time with room to spare.
+ * streamed ZIP has to finish inside one function's 800 seconds, and 400 MB is
+ * well within what a slow connection can take in that time.
  */
 export const INLINE_ZIP_LIMIT_BYTES = 400 * 1024 * 1024;
 

@@ -7,7 +7,7 @@ import { clientIp, consume } from "@/lib/ratelimit";
 import { streamZip } from "@/lib/zip-stream";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 /**
  * Twenty ZIPs an hour per link per address. Each one streams up to 400 MB out
@@ -20,8 +20,8 @@ const ZIPS_PER_HOUR = 20;
  * Everything behind a folder or selection link, as ZIP files.
  *
  * Parts of at most 400 MB, the size the organizer's own download streams
- * inline (MED-7): a part has to reach the browser inside one function's five
- * minutes, and the person holding a share link is as likely to be on a phone
+ * inline (MED-7): a part has to reach the browser inside one function's 800
+ * seconds, and the person holding a share link is as likely to be on a phone
  * as on broadband. The page asks for each part by number.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {

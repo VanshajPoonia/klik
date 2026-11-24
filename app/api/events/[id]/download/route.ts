@@ -7,7 +7,7 @@ import { buildDownloadBatches } from "@/lib/download-batches";
 import { streamZip } from "@/lib/zip-stream";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 function archiveFilename(
   slug: string,
