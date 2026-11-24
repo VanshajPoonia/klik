@@ -4,7 +4,7 @@ import { scheduleDailyJobs } from "@/lib/jobs";
 import { reportError } from "@/lib/observability";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 function isAuthorized(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -12,10 +12,9 @@ function isAuthorized(request: Request) {
 }
 
 /**
- * The job queue's backstop. Vercel's cron hits this daily, which on Hobby is as
- * often as it may. Safe to hit far more often than that: daily work is
- * scheduled at most once per UTC day however many times this runs, so an
- * external heartbeat can poll it every minute to make retries prompt.
+ * The job queue's backstop. Vercel's cron hits this hourly, so a missed kick, a
+ * retry or a job due later (a 9am recap) waits an hour at most. Daily work is
+ * scheduled once per UTC day, from 04:00, after the backup sweep and the purge.
  *
  * Runs the drain inside the request rather than after it, so the response can
  * say what happened. A cron that only ever reports success cannot tell "nothing
@@ -27,9 +26,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const scheduled = await scheduleDailyJobs();
+    const scheduled = new Date().getUTCHours() >= 4 ? await scheduleDailyJobs() : [];
     const pruned = await pruneFinishedJobs();
-    const drain = await drainJobs({ budgetMs: 240_000 });
+    const drain = await drainJobs({ budgetMs: 740_000 });
     return NextResponse.json({ ok: true, scheduled, pruned, ...drain });
   } catch (error) {
     reportError("jobs.cron_failed", error);

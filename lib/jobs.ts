@@ -15,13 +15,10 @@ import { log } from "./observability";
  * The handlers live in `lib/job-runner.ts`, behind dynamic imports, so a route
  * that only enqueues does not pull sharp or the S3 listing code into its bundle.
  *
- * **How jobs get run on the Hobby plan.** Vercel Hobby allows cron jobs once a
- * day, which is far too slow to be the main trigger. So the main trigger is the
- * enqueue itself: `enqueueAndKick` queues the row and then, after the response
- * has gone, asks a separate function to drain the queue. The daily cron in
- * `app/api/cron/jobs` is the backstop for anything a kick missed, and an
- * external per-minute heartbeat can be pointed at the same route to make retries
- * prompt. See ROADMAP.md F-5.
+ * **How jobs get run.** The main trigger is the enqueue itself: `enqueueAndKick`
+ * queues the row and then, after the response has gone, asks a separate
+ * function to drain the queue. The hourly cron in `app/api/cron/jobs` is the
+ * backstop for anything a kick missed and for jobs due later. See ROADMAP.md F-5.
  */
 export const JOB_PAYLOADS = {
   /** SEC-2: delete objects under `events/` that no media row references. */
@@ -233,17 +230,17 @@ export async function kickJobRunner(): Promise<void> {
       signal: AbortSignal.timeout(8_000),
     });
   } catch (error) {
-    // Not fatal. The job is safely in the table, and the next kick or the daily
+    // Not fatal. The job is safely in the table, and the next kick or the hourly
     // cron will pick it up. Logged because a kick that always fails would mean
-    // every job waits a day, which is a real outage that looks like nothing.
+    // every job waits up to an hour, which is a real outage that looks like nothing.
     log.warn("jobs.kick_failed", { error });
   }
 }
 
 /**
  * Work that should happen once per UTC day, whoever asks first. The cron route
- * calls this on every hit, so an external heartbeat polling that route every
- * minute still schedules each of these exactly once a day.
+ * calls this on every hourly hit from 04:00 UTC, and each of these is still
+ * scheduled exactly once a day.
  *
  * Checked against every status, not just live ones: the dedupe index only
  * covers queued and running jobs, and a reaper that finished at 04:01 must not

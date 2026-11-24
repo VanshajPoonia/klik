@@ -268,7 +268,7 @@ export interface DrainResult {
 
 /**
  * Claims and runs jobs one at a time until the queue is empty or the budget is
- * spent. One at a time on purpose: a function has one vCPU on Hobby, and the
+ * spent. One at a time on purpose: a function has one vCPU by default, and the
  * expensive jobs (sharp, ZIP streaming) are CPU-bound, so running them in
  * parallel would only make each one slower and more likely to be killed.
  *
@@ -301,8 +301,8 @@ export async function drainJobs({
     const [job] = await claimJobs(workerId, 1);
     if (!job) {
       // Nothing due. If a retry falls due before the budget runs out, wait for
-      // it here. On Hobby the alternative is waiting for the next kick, which
-      // for a quiet gallery can mean the daily cron.
+      // it here. The alternative is waiting for the next kick, which
+      // for a quiet gallery can mean the hourly cron.
       const next = await nextRunAfter();
       const waitMs = next ? next.getTime() - Date.now() : Infinity;
       if (waitMs <= 60_000 && Date.now() + waitMs < deadline - minimumRunwayMs) {
