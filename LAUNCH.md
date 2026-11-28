@@ -83,7 +83,7 @@ Pro is $20 a month and also lifts the two limits Claude is working around:
 Vercel, **Settings, Billing**, upgrade the team. Then tell Claude, which changes
 one line in `vercel.json`.
 
-- [x] On Pro since 2026-11-24. The job cron runs hourly, not every minute,
+- [x] On Pro since 2026-11-24. The job cron runs every six hours, not every minute,
   because each run wakes the Neon database and Neon Free caps compute hours.
   The job and ZIP routes get 800 seconds.
 
@@ -533,8 +533,8 @@ requires a postal address in the footer of any email like it:
    `BULK_EMAIL_DAILY_LIMIT` when you upgrade.
 
 Then try it: join one of your galleries on your phone, signed out, with your own email and
-the tick. The email comes at 9am the next day, or within the hour after it, since the job
-cron runs hourly. Check it is not in
+the tick. The email comes at 9am the next day, or up to six hours after it, since the job
+cron runs every six hours. Check it is not in
 spam, that the photos show, and that "Never email me a recap again" works. Hosts can turn the
 offer off per event in **Settings**.
 
@@ -746,7 +746,7 @@ of them, so sign-in codes always have room. Recaps past that go out the next day
 Resend to **Pro** only if that wait matters.
 
 **Check:** on your phone, signed out, join one of your galleries and leave your email with
-the tick. The email arrives the next morning, within the hour after 9am. Check it is
+the tick. The email arrives the next morning, within six hours after 9am. Check it is
 not in spam, the photos show, and "Never email me a recap again" works.
 
 ### 5. Nightly cleanup alarm: `CRON_HEARTBEAT_URL`

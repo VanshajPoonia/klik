@@ -193,7 +193,7 @@ Three safety properties, all deliberate:
 
 `jobs` is a queue in Postgres (`drizzle/0016_jobs.sql`). A job is claimed by one `UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED)` statement, which is what makes it safe on `neon-http` with no transactions: the lock and the status change happen inside one statement. Failures retry at 30 seconds, then 2, 8 and 32 minutes, then land in `dead`, which is the state that alerts. A function killed mid-job leaves the row `running`; the next claim takes it back after 15 minutes.
 
-**How jobs run.** The enqueue is the trigger. `kickJobRunner()`, called from `after()`, posts to `/api/jobs/run`, which answers 202 and drains in its own function for up to 780 seconds. `/api/cron/jobs` runs hourly at :10. It schedules the daily jobs from 04:00 UTC, prunes old rows and drains whatever a kick missed. It is safe to call every minute, but each run wakes the Neon database, so it stays hourly while Neon is on the Free plan.
+**How jobs run.** The enqueue is the trigger. `kickJobRunner()`, called from `after()`, posts to `/api/jobs/run`, which answers 202 and drains in its own function for up to 780 seconds. `/api/cron/jobs` runs every six hours, at :10 past 00, 06, 12 and 18 UTC. It schedules the daily jobs from 04:00 UTC, prunes old rows and drains whatever a kick missed. It is safe to call every minute, but each run wakes the Neon database, so it runs every six hours to keep Neon compute down.
 
 Two properties to keep when adding a job kind. Declare the payload in `JOB_PAYLOADS`, so a malformed job is refused at enqueue rather than dying unseen. And make the handler idempotent: a job can run twice, because a reclaimed stale job may have done some of its work before it was killed.
 

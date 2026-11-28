@@ -1372,7 +1372,7 @@ Four proposals approved and promoted into Section A with real IDs: disposable ca
 Asked when the launch deadline was lifted and the goal became finishing the whole plan.
 
 ### Vercel plan: Pro. ANSWERED
-Moved to Pro on 2026-11-24: the job cron runs hourly and the job and ZIP routes get 800 seconds. What follows is the original answer.
+Moved to Pro on 2026-11-24: the job cron runs every six hours and the job and ZIP routes get 800 seconds. What follows is the original answer.
 
 Hobby allows cron once a day and functions of at most 300 seconds on 1 vCPU. F-5 was built so the enqueue triggers the work and the daily cron is only a backstop, which works on either plan. **Worth knowing:** Vercel licenses Hobby for non-commercial use only, so a paid Klik belongs on Pro, and on Pro the job cron becomes per-minute by changing one line in `vercel.json`. Tracked in `LAUNCH.md`.
 
