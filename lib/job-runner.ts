@@ -302,7 +302,7 @@ export async function drainJobs({
     if (!job) {
       // Nothing due. If a retry falls due before the budget runs out, wait for
       // it here. The alternative is waiting for the next kick, which
-      // for a quiet gallery can mean the six-hourly cron.
+      // for a quiet gallery can mean the three-hourly cron.
       const next = await nextRunAfter();
       const waitMs = next ? next.getTime() - Date.now() : Infinity;
       if (waitMs <= 60_000 && Date.now() + waitMs < deadline - minimumRunwayMs) {
