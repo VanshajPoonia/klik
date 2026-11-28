@@ -17,7 +17,7 @@ import { log } from "./observability";
  *
  * **How jobs get run.** The main trigger is the enqueue itself: `enqueueAndKick`
  * queues the row and then, after the response has gone, asks a separate
- * function to drain the queue. The hourly cron in `app/api/cron/jobs` is the
+ * function to drain the queue. The six-hourly cron in `app/api/cron/jobs` is the
  * backstop for anything a kick missed and for jobs due later. See ROADMAP.md F-5.
  */
 export const JOB_PAYLOADS = {
@@ -230,16 +230,16 @@ export async function kickJobRunner(): Promise<void> {
       signal: AbortSignal.timeout(8_000),
     });
   } catch (error) {
-    // Not fatal. The job is safely in the table, and the next kick or the hourly
-    // cron will pick it up. Logged because a kick that always fails would mean
-    // every job waits up to an hour, which is a real outage that looks like nothing.
+    // Not fatal. The job is safely in the table, and the next kick or the cron
+    // will pick it up. Logged because a kick that always fails would mean every
+    // job waits up to six hours, which is a real outage that looks like nothing.
     log.warn("jobs.kick_failed", { error });
   }
 }
 
 /**
  * Work that should happen once per UTC day, whoever asks first. The cron route
- * calls this on every hourly hit from 04:00 UTC, and each of these is still
+ * calls this on every hit from 04:00 UTC, and each of these is still
  * scheduled exactly once a day.
  *
  * Checked against every status, not just live ones: the dedupe index only

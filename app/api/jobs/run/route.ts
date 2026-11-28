@@ -14,8 +14,8 @@ function isAuthorized(request: Request) {
 
 /**
  * Drains the job queue. Hit by `kickJobRunner()` right after something is
- * enqueued, so background work starts at once instead of at the next hourly
- * cron. See lib/jobs.ts.
+ * enqueued, so background work starts at once instead of at the next cron,
+ * which runs every six hours. See lib/jobs.ts.
  *
  * Answers 202 before doing anything, so the function that kicked it can finish
  * immediately instead of waiting on work it does not care about.

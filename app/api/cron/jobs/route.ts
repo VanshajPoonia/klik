@@ -12,8 +12,8 @@ function isAuthorized(request: Request) {
 }
 
 /**
- * The job queue's backstop. Vercel's cron hits this hourly, so a missed kick, a
- * retry or a job due later (a 9am recap) waits an hour at most. Daily work is
+ * The job queue's backstop. Vercel's cron hits this every six hours, so a missed
+ * kick, a retry or a job due later (a 9am recap) waits six hours at most. Daily work is
  * scheduled once per UTC day, from 04:00, after the backup sweep and the purge.
  *
  * Runs the drain inside the request rather than after it, so the response can
