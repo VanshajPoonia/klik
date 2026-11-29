@@ -267,6 +267,7 @@ export function GuestGallery({
   // at once, so the per-image histogram pass belongs in the lightbox, not here.
   const gridFilter = enhanced ? VIEW_ENHANCE_FILTER : undefined;
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   // MED-4. Kept fresh by the sync, which sends folders whenever they or what
   // is in them may have changed.
   const [folders, setFolders] = useState<GalleryFolder[]>(initialFolders);
@@ -527,6 +528,7 @@ export function GuestGallery({
   const loadMore = useCallback(async () => {
     if (loadingMore || !cursor) return;
     setLoadingMore(true);
+    setLoadMoreFailed(false);
     try {
       const res = await fetch(
         `/api/e/${event.slug}/media?limit=${PAGE_SIZE}&cursor=${encodeURIComponent(cursor)}`,
@@ -546,7 +548,8 @@ export function GuestGallery({
       setCursor(json.nextCursor ?? null);
       setHasMore(Boolean(json.nextCursor));
     } catch {
-      // Leave the cursor untouched so the next scroll retries this page.
+      // The cursor stays put, so the retry button asks for this same page.
+      setLoadMoreFailed(true);
     } finally {
       setLoadingMore(false);
     }
@@ -554,7 +557,7 @@ export function GuestGallery({
 
   useEffect(() => {
     const node = sentinelRef.current;
-    if (!node || !hasMore) return;
+    if (!node || !hasMore || loadMoreFailed) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) void loadMore();
@@ -563,7 +566,7 @@ export function GuestGallery({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasMore, loadMore]);
+  }, [hasMore, loadMore, loadMoreFailed]);
 
   /** MED-6: a guest deletes one of their own uploads. Erased on the server,
    *  so it is gone from every phone at the next poll as well as this one. */
@@ -1542,6 +1545,14 @@ export function GuestGallery({
         {hasMore && (
           <div ref={sentinelRef} className="py-8 text-center text-sm text-muted">
             {loadingMore ? t.gallery.loadingMore : ""}
+            {loadMoreFailed && (
+              <div className="flex flex-col items-center gap-3">
+                <p role="alert">{t.common.noConnection}</p>
+                <Button variant="ghost" size="sm" onClick={() => void loadMore()}>
+                  {t.common.tryAgain}
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
