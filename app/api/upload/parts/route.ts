@@ -17,7 +17,7 @@ import { signPartUrls, signStillSlots } from "@/lib/upload-slots";
 const requestSchema = z.object({
   eventId: z.string().min(1),
   mediaId: uploadMediaId,
-  mimeType: z.string().min(1),
+  mimeType: z.string().min(1).max(128),
   sizeBytes: z.number().int().positive(),
   uploadId: z.string().min(1).max(1024),
   /** Stills that have not arrived yet, so the resumed upload can still send them. */

@@ -63,14 +63,14 @@ export const maxDuration = 60;
 const registerSchema = z.object({
   mediaId: uploadMediaId,
   pathname: z.string().min(1),
-  mimeType: z.string().min(1),
+  mimeType: z.string().min(1).max(128),
   sizeBytes: z.number().int().positive(),
   width: z.number().int().positive().optional(),
   height: z.number().int().positive().optional(),
   durationS: z.number().positive().optional(),
   posterPathname: z.string().min(1).optional(),
   thumbPathname: z.string().min(1).optional(),
-  contentHash: z.string().optional(),
+  contentHash: z.string().max(128).optional(),
   albumId: z.string().min(10).max(64).nullable().optional(),
   // GRW-3: the challenge card it was taken from.
   challengeId: z.string().min(1).max(64).nullable().optional(),

@@ -20,7 +20,7 @@ import { signPartUrls, signStillSlots } from "@/lib/upload-slots";
 const requestSchema = z.object({
   eventId: z.string().min(1),
   mediaId: uploadMediaId,
-  mimeType: z.string().min(1),
+  mimeType: z.string().min(1).max(128),
   sizeBytes: z.number().int().positive(),
   /** Size of the poster still, when the client extracted one for a video. */
   posterBytes: z.number().int().positive().max(MAX_POSTER_BYTES).optional(),

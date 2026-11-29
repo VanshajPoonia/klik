@@ -19,7 +19,7 @@ import { reportError } from "@/lib/observability";
 const requestSchema = z.object({
   eventId: z.string().min(1),
   mediaId: uploadMediaId,
-  mimeType: z.string().min(1),
+  mimeType: z.string().min(1).max(128),
   sizeBytes: z.number().int().positive(),
   uploadId: z.string().min(1).max(1024),
 });
