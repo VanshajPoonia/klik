@@ -113,7 +113,7 @@ export function LoginForm({
       const result = await signIn("credentials", { username, password, redirect: false });
 
       if (!result || result.error) {
-        setError("Incorrect username or password.");
+        setError("Incorrect username or password. After several wrong tries in a row, wait 15 minutes and try again.");
         setLoading(false);
         return;
       }
