@@ -109,6 +109,7 @@ export function VenueClientsPanel({ initialClients }: { initialClients: VenueCli
               setDraft((current) => ({ ...current, email: event.target.value }))
             }
             maxLength={254}
+            autoComplete="off"
           />
         </Field>
         <Field label="Phone">
@@ -120,6 +121,7 @@ export function VenueClientsPanel({ initialClients }: { initialClients: VenueCli
               setDraft((current) => ({ ...current, phone: event.target.value }))
             }
             maxLength={40}
+            autoComplete="off"
           />
         </Field>
         <div className="flex gap-2 md:col-span-3">

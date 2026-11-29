@@ -194,6 +194,7 @@ export function CreateEventForm({
                     setClientId("");
                   }}
                   maxLength={254}
+                  autoComplete="off"
                   placeholder="client@example.com"
                 />
               </Field>
@@ -207,6 +208,7 @@ export function CreateEventForm({
                     setClientId("");
                   }}
                   maxLength={40}
+                  autoComplete="off"
                   placeholder="+1 555 0100"
                 />
               </Field>

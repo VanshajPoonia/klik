@@ -265,6 +265,7 @@ export function EventSettingsForm({
                   setClientId("");
                 }}
                 maxLength={254}
+                autoComplete="off"
               />
             </Field>
             <Field label="Client phone">
@@ -277,6 +278,7 @@ export function EventSettingsForm({
                   setClientId("");
                 }}
                 maxLength={40}
+                autoComplete="off"
               />
             </Field>
           </div>

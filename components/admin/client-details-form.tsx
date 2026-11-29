@@ -73,6 +73,7 @@ export function ClientDetailsForm({
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             maxLength={254}
+            autoComplete="off"
           />
         </Field>
         <Field label="Handle" htmlFor="client-username" hint="The old one is held for 30 days.">
