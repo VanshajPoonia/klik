@@ -33,7 +33,11 @@ async function route(request: NextRequest): Promise<NextResponse> {
   }
   if (isGuestPath(pathname)) return NextResponse.next();
   if (!appUrl) return NextResponse.next();
-  return NextResponse.redirect(new URL(`${pathname}${search}`, appUrl), 308);
+  // Set on a URL that already has Klik's host, so a path like //other.test stays on it.
+  const target = new URL(appUrl);
+  target.pathname = pathname;
+  target.search = search;
+  return NextResponse.redirect(target, 308);
 }
 
 /**
