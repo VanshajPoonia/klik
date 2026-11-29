@@ -10,7 +10,7 @@ import { searchUsers } from "@/lib/account";
  */
 export async function GET(request: Request) {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const limit = await consume(`users:search:${session.user.id}`, 120, 60 * 60);
   if (!limit.allowed) {
     return NextResponse.json(

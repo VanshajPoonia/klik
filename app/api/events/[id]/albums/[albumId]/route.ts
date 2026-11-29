@@ -41,7 +41,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id, albumId } = await params;
   const { event, session } = await getManagedEvent(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   if (!canUseAlbums(eventPlan(event).key)) {
     return NextResponse.json({ error: "Folders are not available on this plan" }, { status: 403 });
   }
@@ -70,7 +70,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   const { id, albumId } = await params;
   const { event, session } = await getManagedEvent(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   if (!canUseAlbums(eventPlan(event).key)) {
     return NextResponse.json({ error: "Folders are not available on this plan" }, { status: 403 });
   }

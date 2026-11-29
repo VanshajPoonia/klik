@@ -11,7 +11,7 @@ import { acceptTransfer } from "@/lib/team";
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const [event] = await db.select().from(events).where(and(eq(events.id, id), isNull(events.deletedAt))).limit(1);
   if (!event || event.transferToUserId !== session.user.id) {

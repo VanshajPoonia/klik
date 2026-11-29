@@ -56,7 +56,7 @@ export async function PATCH(
       { status: 403 },
     );
   }
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
   const parsed = patchSchema.safeParse(body);
@@ -95,7 +95,7 @@ export async function DELETE(
   const { id, mediaId } = await params;
   const { item, session } = await getOwnedEventMedia(id, mediaId, "media.delete");
   if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   // Soft delete: the row and its object survive for 30 days so a mis-click or
   // a disagreement between co-hosts is recoverable. The purge cron removes

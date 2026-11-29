@@ -35,7 +35,7 @@ function refusal(error: unknown) {
 /** VEN-3: the account's own domain and where it stands. */
 export async function GET() {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: noStore });
+  if (!session?.user) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401, headers: noStore });
   return NextResponse.json({ available: isDomainsConfigured(), domain: view(await domainFor(session.user.id)) }, { headers: noStore });
 }
 
@@ -43,7 +43,7 @@ const addSchema = z.object({ hostname: z.string().min(3).max(260) });
 
 export async function POST(request: Request) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: noStore });
+  if (!session?.user) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401, headers: noStore });
   const parsed = addSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: DOMAIN_REFUSALS.invalid }, { status: 400, headers: noStore });
   const gate = await consume(`domain-add:${session.user.id}`, 10, 60 * 60);
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
 /** Looks again now, after the venue has changed their DNS. */
 export async function PATCH() {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: noStore });
+  if (!session?.user) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401, headers: noStore });
   const domain = await domainFor(session.user.id);
   if (!domain) return NextResponse.json({ error: "Not found" }, { status: 404, headers: noStore });
   const gate = await consume(`domain-check:${session.user.id}`, 1, 10);
@@ -74,7 +74,7 @@ export async function PATCH() {
 
 export async function DELETE() {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: noStore });
+  if (!session?.user) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401, headers: noStore });
   const domain = await domainFor(session.user.id);
   if (!(await removeDomain(session.user.id))) return NextResponse.json({ error: "Not found" }, { status: 404, headers: noStore });
   await recordAudit({ actor: session, action: "domain.removed", targetType: "user", targetId: session.user.id, detail: domain?.hostname ?? null });

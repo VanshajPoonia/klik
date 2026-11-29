@@ -27,7 +27,7 @@ const editSchema = z
  */
 export async function PATCH(request: Request, { params }: { params: Promise<{ userId: string }> }) {
   const session = await requireSuperadmin();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const parsed = editSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
@@ -102,7 +102,7 @@ const eraseSchema = z.object({
 export async function DELETE(request: Request, { params }: { params: Promise<{ userId: string }> }) {
   const session = await requireSuperadmin();
   if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   }
 
   const body = await request.json().catch(() => null);

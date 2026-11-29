@@ -19,7 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const [event] = await db.select().from(events).where(and(eq(events.id, id), isNull(events.deletedAt))).limit(1);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const actor = await requireEventCapability(event.id, event.ownerId, "albums.manage");
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   if (!canUseAlbums(eventPlan(event).key)) {
     return NextResponse.json({ error: "Folders are not available on this plan" }, { status: 403 });
   }

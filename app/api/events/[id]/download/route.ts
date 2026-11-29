@@ -32,7 +32,7 @@ async function createDownload(
 
   // A contributor may add to the gallery but may not walk off with all of it.
   const session = (await requireEventCapability(event.id, event.ownerId, "media.exportAll"))?.session ?? null;
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const approvedItems = await db
     .select({

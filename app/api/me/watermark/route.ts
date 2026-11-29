@@ -28,7 +28,7 @@ export const runtime = "nodejs";
 
 export async function GET() {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   return NextResponse.json({ watermark: await watermarkProfile(session.user.id) }, { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -60,7 +60,7 @@ async function store(key: string, data: Buffer) {
 
 export async function PUT(request: Request) {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const userId = session.user.id;
 
   const limit = await consume(`watermark:save:${userId}`, 30, 60 * 60);
@@ -142,7 +142,7 @@ export async function PUT(request: Request) {
 
 export async function DELETE() {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const [removed] = await db
     .delete(watermarks)
     .where(eq(watermarks.userId, session.user.id))

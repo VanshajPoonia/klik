@@ -64,7 +64,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const { id } = await params;
   const { event, actor } = await authorize(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   // The share sheet for one photo or folder asks for its links; the Links tab
   // asks for all of them. Filtering in the query rather than in the browser
@@ -83,7 +83,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const { event, actor } = await authorize(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
   const parsed = createSchema.safeParse(body);

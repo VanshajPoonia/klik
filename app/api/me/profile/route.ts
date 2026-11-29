@@ -16,7 +16,7 @@ const schema = z.object({
 /** GRW-4: the signed-in account's public profile: on or off, and what it says. */
 export async function PATCH(request: Request) {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const limit = await consume(`profile:save:${session.user.id}`, 30, 60 * 60);
   if (!limit.allowed) {

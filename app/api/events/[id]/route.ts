@@ -101,7 +101,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const { event, session } = await getOwnedEvent(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   return NextResponse.json({ event: toOrganizerEvent(event) });
 }
 
@@ -109,7 +109,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id } = await params;
   const { event, session } = await getOwnedEvent(id, "event.settings");
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
   const parsed = patchSchema.safeParse(body);
@@ -348,7 +348,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     : [(await getOwnedEvent(id)).event];
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const session = await requireOwnerSession(event.ownerId);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   // ?erase=true skips the recovery window entirely and destroys the bytes now.
   // It exists for the case soft delete cannot serve: someone has asked for

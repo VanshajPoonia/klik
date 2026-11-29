@@ -25,7 +25,7 @@ export async function studioAccess(
     .limit(1);
   if (!event) return { ok: false, response: NextResponse.json({ error: "Not found" }, { status: 404 }) };
   const actor = await requireEventCapability(event.id, event.ownerId, "event.qr");
-  if (!actor) return { ok: false, response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  if (!actor) return { ok: false, response: NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 }) };
   if (!canUsePrintStudio(eventPlan(event).key)) {
     return { ok: false, response: NextResponse.json({ error: PRINT_STUDIO_PLAN_MESSAGE }, { status: 403 }) };
   }

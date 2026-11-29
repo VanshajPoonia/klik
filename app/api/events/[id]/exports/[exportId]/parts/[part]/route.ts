@@ -28,7 +28,7 @@ export async function GET(
     .limit(1);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const actor = await requireEventCapability(event.id, event.ownerId, "media.exportAll");
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const [row] = await db
     .select()

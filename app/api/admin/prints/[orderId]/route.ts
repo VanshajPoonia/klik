@@ -22,7 +22,7 @@ const schema = z.discriminatedUnion("action", [
  */
 export async function POST(request: Request, { params }: { params: Promise<{ orderId: string }> }) {
   const session = await requireSuperadmin();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
   const { orderId } = await params;

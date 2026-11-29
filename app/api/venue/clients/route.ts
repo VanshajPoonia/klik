@@ -21,7 +21,7 @@ async function requireVenueOrganizer() {
 
 export async function GET() {
   const session = await requireVenueOrganizer();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const rows = await db
     .select()
     .from(venueClients)
@@ -32,7 +32,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await requireVenueOrganizer();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
   const parsed = clientSchema.safeParse(body);

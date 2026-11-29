@@ -16,7 +16,7 @@ export async function DELETE(
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const actor = await requireEventCapability(event.id, event.ownerId, "cohosts.manage");
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   if (!(await revokeInvite(inviteId, event.id))) {
     return NextResponse.json({ error: "That invitation has already been used or withdrawn" }, { status: 409 });

@@ -31,7 +31,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   // Rotating the slug invalidates every printed sign, so it belongs with settings rather than with moderation.
   const session = (await requireEventCapability(event.id, event.ownerId, "event.qr"))?.session ?? null;
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   // ACT-3: a QR code for a draft would be printed and then either fail for
   // every guest or quietly start working later. Neither is acceptable for

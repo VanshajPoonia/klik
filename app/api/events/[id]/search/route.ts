@@ -21,7 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const [event] = await db.select().from(events).where(and(eq(events.id, id), isNull(events.deletedAt))).limit(1);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404, headers: noStore });
   const actor = await resolveEventActor(event.id, event.ownerId);
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: noStore });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401, headers: noStore });
 
   const viewer = { isManager: true, guestId: null };
   const url = new URL(request.url);

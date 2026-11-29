@@ -60,7 +60,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const capability = input.action === "delete" || input.action === "restore" ? "media.delete" : "media.moderate";
   const actor = await requireEventCapability(event.id, event.ownerId, capability);
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const scope = and(eq(media.eventId, event.id), inArray(media.id, input.ids), isNull(media.legalHoldAt));
   let changed: Array<{ id: string }> = [];

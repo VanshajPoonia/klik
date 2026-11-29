@@ -15,7 +15,7 @@ export async function DELETE(
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const session = await requireOwnerSession(event.ownerId);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   // Soft delete, so a removal made in error can be undone. Access is revoked
   // the instant this lands, because requireEventManagerSession filters on

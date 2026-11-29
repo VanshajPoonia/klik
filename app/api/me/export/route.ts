@@ -11,7 +11,7 @@ import { accountExport } from "@/lib/data-export";
  */
 export async function GET() {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const limit = await consume(`export:account:${session.user.id}`, 10, 60 * 60);
   if (!limit.allowed) {

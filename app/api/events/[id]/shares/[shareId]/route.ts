@@ -51,7 +51,7 @@ export async function PATCH(
   const { id, shareId } = await params;
   const { event, actor, row } = await load(id, shareId);
   if (!event || !row) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   // Revocation is final by design, so editing a revoked link has to be refused
   // rather than quietly reviving it. A host who wants it working again creates a
@@ -113,7 +113,7 @@ export async function DELETE(
   const { id, shareId } = await params;
   const { event, actor, row } = await load(id, shareId);
   if (!event || !row) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   await revokeShare(shareId, event.id);
 

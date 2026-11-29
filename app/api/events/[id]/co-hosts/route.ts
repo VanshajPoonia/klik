@@ -26,7 +26,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // Managers may now manage the team too, which is the point of having roles.
   // Moderators and contributors cannot, so nobody can widen their own access.
   const actor = await requireEventCapability(event.id, event.ownerId, "cohosts.manage");
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const plan = eventPlan(event);
   if (!canUseCoHosts(plan.key)) {

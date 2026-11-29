@@ -23,7 +23,7 @@ const patchSchema = z
 export async function PATCH(request: Request) {
   const session = await auth();
   if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   }
   const parsed = patchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
@@ -74,7 +74,7 @@ const eraseSchema = z.object({
 export async function DELETE(request: Request) {
   const session = await auth();
   if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   }
 
   // A superadmin erasing themselves would leave the platform with no way back

@@ -12,7 +12,7 @@ import { recordAudit } from "@/lib/audit";
 const postSchema = z.object({ body: z.string().trim().min(1, "Write something first").max(MESSAGE_MAX) });
 
 export async function GET(request: Request, { params }: { params: Promise<{ accountId: string }> }) {
-  if (!(await requireSuperadmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await requireSuperadmin())) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const { accountId } = await params;
   const afterParam = new URL(request.url).searchParams.get("after");
   const after_ = afterParam ? new Date(afterParam) : null;
@@ -23,7 +23,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ acco
 
 export async function POST(request: Request, { params }: { params: Promise<{ accountId: string }> }) {
   const session = await requireSuperadmin();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const { accountId } = await params;
   const [account] = await db.select({ id: users.id, role: users.role }).from(users).where(eq(users.id, accountId)).limit(1);
   if (!account || account.role === "superadmin") return NextResponse.json({ error: "No such account" }, { status: 404 });

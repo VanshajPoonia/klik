@@ -15,7 +15,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .limit(1);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const session = await requireEventManagerSession(event.id, event.ownerId);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   return NextResponse.json(await eventInsights(event.id), {
     headers: { "Cache-Control": "private, no-store" },

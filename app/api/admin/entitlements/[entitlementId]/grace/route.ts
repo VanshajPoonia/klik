@@ -14,7 +14,7 @@ const schema = z.object({ action: z.enum(["start", "clear"]) });
  */
 export async function POST(request: Request, { params }: { params: Promise<{ entitlementId: string }> }) {
   const session = await requireSuperadmin();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const { entitlementId: id } = await params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });

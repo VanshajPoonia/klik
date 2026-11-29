@@ -23,7 +23,7 @@ export async function PATCH(
   { params }: { params: Promise<{ clientId: string }> },
 ) {
   const session = await requireVenueOrganizer();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const { clientId } = await params;
 
   const body = await request.json().catch(() => null);
@@ -56,7 +56,7 @@ export async function DELETE(
   { params }: { params: Promise<{ clientId: string }> },
 ) {
   const session = await requireVenueOrganizer();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const { clientId } = await params;
 
   // Soft delete. Events reference a client with ON DELETE SET NULL, so a hard

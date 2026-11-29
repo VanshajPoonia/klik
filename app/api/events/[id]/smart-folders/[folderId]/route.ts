@@ -20,7 +20,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id, folderId } = await params;
   const { event, actor } = await managed(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const parsed = renameSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Name the folder" }, { status: 400 });
   if (!(await renameSmartFolder(event.id, folderId, parsed.data.name))) {
@@ -35,7 +35,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   const { id, folderId } = await params;
   const { event, actor } = await managed(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   if (!(await deleteSmartFolder(event.id, folderId))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   await touchEvent(event.id);
   return NextResponse.json({ ok: true });

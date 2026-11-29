@@ -41,7 +41,7 @@ export async function PUT(request: Request, { params }: Params) {
   const { id, albumId } = await params;
   const loaded = await load(id, albumId);
   if (loaded.status !== 200) {
-    return NextResponse.json({ error: loaded.status === 401 ? "Unauthorized" : "Not found" }, { status: loaded.status });
+    return NextResponse.json({ error: loaded.status === 401 ? "Sign in again to continue. Your session may have ended." : "Not found" }, { status: loaded.status });
   }
   const parsed = putSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Send the photos in their new order" }, { status: 400 });
@@ -77,7 +77,7 @@ export async function DELETE(_request: Request, { params }: Params) {
   const { id, albumId } = await params;
   const loaded = await load(id, albumId);
   if (loaded.status !== 200) {
-    return NextResponse.json({ error: loaded.status === 401 ? "Unauthorized" : "Not found" }, { status: loaded.status });
+    return NextResponse.json({ error: loaded.status === 401 ? "Sign in again to continue. Your session may have ended." : "Not found" }, { status: loaded.status });
   }
   await db
     .update(media)

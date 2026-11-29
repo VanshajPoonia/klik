@@ -39,7 +39,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const { event, session } = await requireManager(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const [deletedMedia, deletedAlbums] = await Promise.all([
     db
@@ -84,7 +84,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const { event, session } = await requireManager(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
   const parsed = restoreSchema.safeParse(body);

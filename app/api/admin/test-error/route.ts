@@ -9,7 +9,7 @@ import { reportError } from "@/lib/observability";
  */
 export async function POST() {
   const session = await requireSuperadmin();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   reportError("ops.test_error", new Error("A test error sent from /admin"), { userId: session.user.id });
   return NextResponse.json({ ok: true, sentry: Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN), email: Boolean(process.env.ALERT_EMAIL) });
 }

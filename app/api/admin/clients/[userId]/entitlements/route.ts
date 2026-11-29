@@ -48,7 +48,7 @@ const requestSchema = z.object({
  */
 export async function POST(request: Request, { params }: { params: Promise<{ userId: string }> }) {
   const session = await requireSuperadmin();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

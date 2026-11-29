@@ -48,7 +48,7 @@ export async function GET(_request: Request, { params }: Params) {
   const { id, shareId } = await params;
   const loaded = await load(id, shareId);
   if (!loaded) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!loaded.actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!loaded.actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   return NextResponse.json(await payload(shareId));
 }
 
@@ -56,7 +56,7 @@ export async function POST(request: Request, { params }: Params) {
   const { id, shareId } = await params;
   const loaded = await load(id, shareId);
   if (!loaded) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!loaded.actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!loaded.actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const { event, actor, share } = loaded;
   if (share.revokedAt) {
     return NextResponse.json({ error: "This link was turned off. Make a new one to invite people." }, { status: 409 });
@@ -109,7 +109,7 @@ export async function DELETE(request: Request, { params }: Params) {
   const { id, shareId } = await params;
   const loaded = await load(id, shareId);
   if (!loaded) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!loaded.actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!loaded.actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const inviteId = new URL(request.url).searchParams.get("inviteId");
   if (!inviteId || !(await removeInvite(shareId, inviteId))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(await payload(shareId));
@@ -121,7 +121,7 @@ export async function PATCH(request: Request, { params }: Params) {
   const { id, shareId } = await params;
   const loaded = await load(id, shareId);
   if (!loaded) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!loaded.actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!loaded.actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   if (!patchSchema.safeParse(await request.json().catch(() => null)).success) {
     return NextResponse.json({ error: "Nothing to change" }, { status: 400 });
   }

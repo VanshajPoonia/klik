@@ -13,7 +13,7 @@ import { r2 } from "@/lib/storage";
  */
 export async function GET() {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const [row] = await db
     .select({ logoKey: watermarks.logoKey })
     .from(watermarks)

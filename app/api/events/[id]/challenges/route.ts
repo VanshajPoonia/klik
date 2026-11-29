@@ -24,7 +24,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const { event, actor } = await getManagedEvent(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
   const list = await listChallenges(id);
   return NextResponse.json({
     challenges: list.map((row) => ({ id: row.id, prompt: row.prompt })),
@@ -40,7 +40,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   const { id } = await params;
   const { event, actor } = await getManagedEvent(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const parsed = putSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Check the challenges and try again" }, { status: 400 });

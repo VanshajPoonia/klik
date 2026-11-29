@@ -53,7 +53,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const event = await loadEvent(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const actor = await requireEventCapability(event.id, event.ownerId, "media.exportAll");
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const rows = await listExports(event.id);
   return NextResponse.json(
@@ -72,7 +72,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const event = await loadEvent(id);
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const actor = await requireEventCapability(event.id, event.ownerId, "media.exportAll");
-  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!actor) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const parsed = requestSchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {

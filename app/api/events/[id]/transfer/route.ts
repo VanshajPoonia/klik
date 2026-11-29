@@ -80,7 +80,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   const session = await auth();
   const isRecipient = session?.user?.id === event.transferToUserId;
   const ownerSession = isRecipient ? null : await requireOwnerSession(event.ownerId);
-  if (!isRecipient && !ownerSession) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isRecipient && !ownerSession) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   await cancelTransfer(event.id, event.transferToUserId);
   await recordAudit({

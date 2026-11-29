@@ -36,7 +36,7 @@ const createClientSchema = z.object({
 
 export async function GET() {
   const session = await requireSuperadmin();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const rows = await db
     .select({
@@ -147,7 +147,7 @@ async function createOrganizerUserOnly(contactName: string, email: string | null
 
 export async function POST(request: Request) {
   const session = await requireSuperadmin();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
   const parsed = createClientSchema.safeParse(body);

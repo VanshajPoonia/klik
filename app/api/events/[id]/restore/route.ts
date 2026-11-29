@@ -26,7 +26,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const session = await requireOwnerSession(event.ownerId);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Sign in again to continue. Your session may have ended." }, { status: 401 });
 
   // Uploads stay off after a restore. Re-opening a gallery to guests is a
   // decision the organizer should make deliberately, not a side effect of
