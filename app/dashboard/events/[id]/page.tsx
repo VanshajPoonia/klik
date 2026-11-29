@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await auth();
-  if (!session?.user) redirect("/login");
+  if (!session?.user) redirect(`/login?next=${encodeURIComponent(`/dashboard/events/${id}`)}`);
 
   const [event] = await db.select().from(events).where(and(eq(events.id, id), isNull(events.deletedAt))).limit(1);
   if (!event) notFound();
