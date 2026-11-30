@@ -152,7 +152,7 @@ export const PLANS: Record<PlanKey, PlanDefinition> = {
       "Reusable venue QR code",
       "Client and event management",
       "Folders in every event",
-      "Downloadable event QR signs",
+      "Printable QR signs for the venue and every event",
       "12-month event storage",
       "100 GB per event",
     ],
