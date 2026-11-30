@@ -118,7 +118,7 @@ export const PLANS: Record<PlanKey, PlanDefinition> = {
       "Room for about 5,000 photos (100 GB)",
       "Multiple organizers or co-hosts",
       "Custom gallery colors and cover",
-      "Custom QR sign templates",
+      "QR sign in your own colors, with dotted or rounded codes",
       "Live full-screen slideshow",
       "Removal of Klik branding",
       "Priority support",
