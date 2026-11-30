@@ -55,7 +55,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const plan = eventPlan(event);
     if (!canDownloadQrSign(plan.key)) {
       return NextResponse.json(
-        { error: "Formatted QR signs are available on Klik Premium and Klik Venue" },
+        { error: "The printable sign is not available on this plan" },
         { status: 403 },
       );
     }

@@ -220,8 +220,9 @@ export function canUseVenueHub(planKey: PlanKey): boolean {
   return planKey === "venue";
 }
 
+/** QR-5: the printable sign, on every plan. A draft has no QR code yet, so no sign (ACT-3). */
 export function canDownloadQrSign(planKey: PlanKey): boolean {
-  return planKey === "premium" || planKey === "venue";
+  return PLAN_KEYS.includes(planKey);
 }
 
 /** QR-4: the print studio, on Premium and Venue only. */
