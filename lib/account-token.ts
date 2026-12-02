@@ -17,7 +17,8 @@ export async function refreshAccountToken(token: JWT, now = Date.now()): Promise
     token.signedInAt = since;
   }
 
-  if (typeof token.username === "string" && typeof token.id === "string") {
+  // Every account, not only password ones: a code or Google account's first token has no username yet.
+  if (typeof token.id === "string") {
     const [currentUser] = await db
       .select({ credentialVersion: users.credentialVersion, username: users.username })
       .from(users)
