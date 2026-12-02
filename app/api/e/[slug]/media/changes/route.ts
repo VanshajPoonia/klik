@@ -97,6 +97,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   if (!viewer.access.allowed) {
     return NextResponse.json({ error: viewer.access.reason }, { status: 403, headers: noStore });
   }
+  // VEN-2: a kiosk takes photos and reads nothing back.
+  if (viewer.kioskId) return NextResponse.json({ error: "Not on a kiosk" }, { status: 403, headers: noStore });
   if (!viewer.ownerSession && !viewer.guestId) {
     return NextResponse.json({ error: "Join the gallery to view media" }, { status: 401, headers: noStore });
   }

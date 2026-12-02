@@ -22,6 +22,10 @@ const { POST: pair } = await import("@/app/api/kiosk/pair/route");
 const { DELETE: deleteOwn } = await import("@/app/api/e/[slug]/media/[mediaId]/route");
 const { DELETE: eraseMe } = await import("@/app/api/e/[slug]/me/route");
 const { POST: signUpload } = await import("@/app/api/upload/route");
+const { GET: listMedia } = await import("@/app/api/e/[slug]/media/route");
+const { GET: syncMedia } = await import("@/app/api/e/[slug]/media/changes/route");
+const { GET: openMedia } = await import("@/app/api/e/[slug]/media/[mediaId]/content/route");
+const { GET: downloadMedia } = await import("@/app/api/e/[slug]/media/[mediaId]/download/route");
 const { events, guests, kiosks, media } = await import("@/lib/schema");
 const { grantEntitlement } = await import("@/lib/entitlements");
 const { closeDatabase, makeEvent, makeGuest, makeMedia, makeUser, resetDatabase, testDb } = await import("./harness");
@@ -205,5 +209,43 @@ describe("the dashboard list", () => {
     const [row] = await listKiosks(eventId);
     expect(row.pairingOpen).toBe(false);
     expect(row.pairedAt).not.toBeNull();
+  });
+});
+
+describe("a paired tablet reading the gallery", () => {
+  async function pairedGallery() {
+    const { eventId, code } = await setUp();
+    await pairThroughRoute(code);
+    const { slug } = await eventRow(eventId);
+    const photo = await makeMedia(eventId);
+    return { slug, photo };
+  }
+  const at = (slug: string, path: string) =>
+    new Request(`https://klik.test/api/e/${slug}${path}`, { headers: { "x-forwarded-for": "203.0.113.9" } });
+  const aMinuteAgo = () => new Date(Date.now() - 60_000).toISOString();
+
+  it("cannot list the gallery", async () => {
+    const { slug } = await pairedGallery();
+    expect((await listMedia(at(slug, "/media"), { params: Promise.resolve({ slug }) })).status).toBe(403);
+  });
+
+  it("cannot follow the live gallery", async () => {
+    const { slug } = await pairedGallery();
+    const response = await syncMedia(at(slug, `/media/changes?since=${aMinuteAgo()}`), { params: Promise.resolve({ slug }) });
+    expect(response.status).toBe(403);
+  });
+
+  it("cannot open or download a photo", async () => {
+    const { slug, photo } = await pairedGallery();
+    expect((await openMedia(at(slug, `/media/${photo}/content`), { params: Promise.resolve({ slug, mediaId: photo }) })).status).toBe(403);
+    expect((await downloadMedia(at(slug, `/media/${photo}/download`), { params: Promise.resolve({ slug, mediaId: photo }) })).status).toBe(403);
+  });
+
+  it("leaves an ordinary guest able to list the gallery", async () => {
+    const { eventId } = await setUp();
+    const { slug } = await eventRow(eventId);
+    const guest = await makeGuest(eventId);
+    jar.set(guestCookieName(eventId), await signGuestSession({ guestId: guest, eventId }));
+    expect((await listMedia(at(slug, "/media"), { params: Promise.resolve({ slug }) })).status).toBe(200);
   });
 });

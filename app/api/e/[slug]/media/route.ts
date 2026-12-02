@@ -180,6 +180,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   if (!viewer.access.allowed) {
     return NextResponse.json({ error: viewer.access.reason }, { status: 403 });
   }
+  // VEN-2: a kiosk takes photos and reads nothing back.
+  if (viewer.kioskId) return NextResponse.json({ error: "Not on a kiosk" }, { status: 403 });
 
   const url = new URL(request.url);
   const limit = Math.min(Number(url.searchParams.get("limit")) || 50, 100);

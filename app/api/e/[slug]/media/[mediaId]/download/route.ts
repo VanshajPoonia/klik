@@ -35,6 +35,8 @@ export async function GET(
   if (!viewer.access.allowed) {
     return NextResponse.json({ error: "Not authorized to download this item" }, { status: 403 });
   }
+  // VEN-2: a kiosk takes photos and reads nothing back.
+  if (viewer.kioskId) return NextResponse.json({ error: "Not on a kiosk" }, { status: 403 });
 
   if (!viewer.ownerSession) {
     if (!viewer.guestId) {

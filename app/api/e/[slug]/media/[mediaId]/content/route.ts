@@ -30,6 +30,8 @@ export async function GET(
   if (!viewer.access.allowed) {
     return NextResponse.json({ error: "Not authorized to view this item" }, { status: 403 });
   }
+  // VEN-2: a kiosk takes photos and reads nothing back.
+  if (viewer.kioskId) return NextResponse.json({ error: "Not on a kiosk" }, { status: 403 });
   // Trashed media stays viewable to event managers and to nobody else, so the
   // trash screen can show thumbnails of what is about to be restored. Guests
   // see a 404 exactly as if the row were gone, which from their side it is.
