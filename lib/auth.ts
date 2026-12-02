@@ -3,7 +3,7 @@ import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
 import Credentials from "next-auth/providers/credentials";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { users, accounts, sessions, verificationTokens, type UserRole } from "./schema";
 import { verifyPassword } from "./credentials";
@@ -14,6 +14,7 @@ import { usernameFromEmail } from "./signup";
 import { isUniqueViolation, raisedBy } from "./db-errors";
 import { reportError } from "./observability";
 import { authorizePasskey } from "./passkeys";
+import { refreshAccountToken } from "./account-token";
 
 /** ACC-6: why a passkey sign-in failed, as the code next-auth/react hands back. */
 class PasskeyUnknown extends CredentialsSignin {
@@ -56,8 +57,6 @@ if (process.env.AUTH_RESEND_KEY && env.AUTH_EMAIL_FROM) {
 const DAY_SECONDS = 24 * 60 * 60;
 /** How long an account stays signed in after its last visit. */
 export const ACCOUNT_SESSION_DAYS = 365;
-/** Klik's own staff, whose session can grant plans and erase clients. */
-const ADMIN_SESSION_DAYS = 30;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: DrizzleAdapter(db, {
@@ -184,33 +183,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.signedInAt = Date.now();
         return token;
       }
-
-      // A superadmin signs in again every 30 days, however often they visit.
-      // A token from before this was counted starts counting now.
-      if (token.role === "superadmin") {
-        const since = typeof token.signedInAt === "number" ? token.signedInAt : Date.now();
-        if (Date.now() - since > ADMIN_SESSION_DAYS * DAY_SECONDS * 1000) return null;
-        token.signedInAt = since;
-      }
-
-      if (typeof token.username === "string" && typeof token.id === "string") {
-        const [currentUser] = await db
-          .select({ credentialVersion: users.credentialVersion, username: users.username })
-          .from(users)
-          .where(eq(users.id, token.id))
-          .limit(1);
-        if (
-          !currentUser ||
-          typeof token.credentialVersion !== "number" ||
-          currentUser.credentialVersion !== token.credentialVersion
-        ) {
-          return null;
-        }
-        // ID-2: a handle can change mid-session. The row is read here anyway,
-        // so the token follows it rather than naming the old one until expiry.
-        token.username = currentUser.username;
-      }
-      return token;
+      return refreshAccountToken(token);
     },
     async session({ session, token }) {
       if (session.user) {
