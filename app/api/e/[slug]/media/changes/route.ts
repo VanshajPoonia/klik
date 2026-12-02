@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { findEventBySlug } from "@/lib/slugs";
 import { events, media } from "@/lib/schema";
 import { resolveEventViewer } from "@/lib/event-viewer";
-import { canViewMedia, rollUndeveloped } from "@/lib/media-access";
+import { canViewMedia, rollUndeveloped, videoHeldBack } from "@/lib/media-access";
 import { toGalleryMedia } from "@/lib/gallery-media";
 import { reactorFor, withViewerReactions } from "@/lib/reactions";
 import { galleryFolderPayload, galleryMoments } from "@/lib/folders";
@@ -132,7 +132,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   }
 
   const mediaViewer = { isManager: Boolean(viewer.ownerSession), guestId: viewer.guestId };
-  const visible = changed.filter((item) => !item.deletedAt && canViewMedia(item, mediaViewer, event));
+  // MED-8: the same hold-back the grid's SQL applies, which managers skip.
+  const visible = changed.filter(
+    (item) =>
+      !item.deletedAt &&
+      canViewMedia(item, mediaViewer, event) &&
+      (mediaViewer.isManager || !videoHeldBack(item, mediaViewer)),
+  );
   const visibleIds = new Set(visible.map((item) => item.id));
   // Only rows the phone could already hold. A photo uploaded and hidden since
   // the last poll was never sent, so naming it would only announce that it

@@ -178,3 +178,39 @@ describe("GET /api/e/[slug]/media/changes", () => {
     expect(response.status).toBe(400);
   });
 });
+
+describe("a video still having its location removed", () => {
+  const video = { kind: "video" as const, mimeType: "video/mp4", metadataState: "pending" as const };
+
+  async function setup() {
+    const eventId = await makeEvent(await makeUser());
+    const { slug } = await eventRow(eventId);
+    const filmer = await makeGuest(eventId);
+    const watcher = await makeGuest(eventId);
+    await age(eventId);
+    const clip = await makeMedia(eventId, { ...video, guestId: filmer });
+    return { slug, filmer, watcher, clip };
+  }
+  const idsIn = (body: { upserts: Array<{ id: string }> }) => body.upserts.map((item) => item.id);
+
+  it("does not reach other guests' phones", async () => {
+    const { slug, watcher, clip } = await setup();
+    viewer.ownerSession = null;
+    viewer.guestId = watcher;
+    const { status, body } = await changes(slug, aMinuteAgo());
+    expect(status).toBe(200);
+    expect(idsIn(body)).not.toContain(clip);
+  });
+
+  it("reaches the guest who filmed it", async () => {
+    const { slug, filmer, clip } = await setup();
+    viewer.ownerSession = null;
+    viewer.guestId = filmer;
+    expect(idsIn((await changes(slug, aMinuteAgo())).body)).toContain(clip);
+  });
+
+  it("reaches the host, as the grid does", async () => {
+    const { slug, clip } = await setup();
+    expect(idsIn((await changes(slug, aMinuteAgo())).body)).toContain(clip);
+  });
+});
