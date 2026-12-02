@@ -63,6 +63,10 @@ export async function renewGuestPass(token: string, now = Date.now()): Promise<s
     const { iat, exp, ...claims } = payload;
     void iat;
     void exp;
+    // Only the two cookies this renews: a share or any other token signed with this secret is left alone.
+    const isGuestPass = typeof claims.guestId === "string" && typeof claims.eventId === "string";
+    const isUnlock = typeof claims.eventId === "string" && typeof claims.accessVersion === "number";
+    if ("shareId" in claims || "typ" in claims || !(isGuestPass || isUnlock)) return null;
     return await new SignJWT(claims)
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt(Math.floor(now / 1000))
@@ -142,7 +146,7 @@ export function shareCookieName(shareId: string) {
 }
 
 export async function signShareViewer(state: ShareViewerState): Promise<string> {
-  return new SignJWT({ ...state })
+  return new SignJWT({ ...state, typ: "share" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
@@ -162,6 +166,9 @@ export async function verifyShareViewer(
   try {
     const { payload } = await jwtVerify(token, secret());
     if (payload.shareId !== shareId) return null;
+    // Cookies from before `typ` are accepted only with a share cookie's own 7-day lifetime.
+    const lifetime = typeof payload.exp === "number" && typeof payload.iat === "number" ? payload.exp - payload.iat : Infinity;
+    if (payload.typ !== "share" && lifetime > SHARE_COOKIE_MAX_AGE) return null;
     return {
       shareId,
       unlocked: payload.unlocked === true,

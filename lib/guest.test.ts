@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { decodeJwt, SignJWT } from "jose";
-import { GUEST_PASS_DAYS, renewGuestPass, signGuestSession, verifyEventUnlock, signEventUnlock, verifyGuestSession } from "./guest";
+import {
+  GUEST_PASS_DAYS,
+  SHARE_COOKIE_MAX_AGE,
+  renewGuestPass,
+  signEventUnlock,
+  signGuestSession,
+  signShareViewer,
+  verifyEventUnlock,
+  verifyGuestSession,
+  verifyShareViewer,
+} from "./guest";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -49,5 +59,55 @@ describe("guest passes", () => {
       .setExpirationTime(Math.floor((Date.now() - DAY) / 1000))
       .sign(new TextEncoder().encode("test-auth-secret-not-used-to-sign-anything-real"));
     expect(await renewGuestPass(old)).toBeNull();
+  });
+});
+
+describe("share cookies", () => {
+  const secret = new TextEncoder().encode(process.env.AUTH_SECRET);
+
+  it("are never renewed into a year-long guest pass", async () => {
+    const token = await signShareViewer({ shareId: "s1", unlocked: true, counted: true });
+    expect(await renewGuestPass(token, Date.now() + 2 * DAY)).toBeNull();
+  });
+
+  it("are refused when they claim a lifetime longer than a share cookie has", async () => {
+    const stretched = await new SignJWT({ shareId: "s1", unlocked: true, counted: true })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime("365d")
+      .sign(secret);
+    expect(await verifyShareViewer(stretched, "s1")).toBeNull();
+  });
+
+  it("still verify when made today", async () => {
+    const token = await signShareViewer({ shareId: "s1", unlocked: true, counted: false });
+    expect(await verifyShareViewer(token, "s1")).toEqual({ shareId: "s1", unlocked: true, counted: false });
+  });
+
+  it("still verify when made before they carried a type", async () => {
+    const legacy = await new SignJWT({ shareId: "s1", unlocked: false, counted: true })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime(`${SHARE_COOKIE_MAX_AGE}s`)
+      .sign(secret);
+    expect(await verifyShareViewer(legacy, "s1")).toEqual({ shareId: "s1", unlocked: false, counted: true });
+  });
+});
+
+describe("renewal", () => {
+  it("still renews a gallery unlock", async () => {
+    const token = await signEventUnlock("e1", 3);
+    const renewed = await renewGuestPass(token, Date.now() + 2 * DAY);
+    expect(renewed).not.toBeNull();
+    expect(await verifyEventUnlock(renewed!, "e1", 3)).toBe(true);
+  });
+
+  it("leaves alone a token of our own that is neither a pass nor an unlock", async () => {
+    const other = await new SignJWT({ c: "challenge", p: "login" })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime("365d")
+      .sign(new TextEncoder().encode(process.env.AUTH_SECRET));
+    expect(await renewGuestPass(other, Date.now() + 2 * DAY)).toBeNull();
   });
 });
