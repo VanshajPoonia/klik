@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "./db";
 import { rateLimits } from "./schema";
 
@@ -48,6 +48,22 @@ export async function consume(
   const retryAfter = Math.max(1, Math.ceil(windowSeconds - elapsed));
 
   return { allowed: count <= limit, remaining: Math.max(0, limit - count), retryAfter };
+}
+
+/** The count for a key without adding to it, for limits that count only failures. */
+export async function peek(key: string, limit: number, windowSeconds: number): Promise<RateLimitResult> {
+  const [row] = await db
+    .select({ count: rateLimits.count, windowStart: rateLimits.windowStart })
+    .from(rateLimits)
+    .where(eq(rateLimits.key, key))
+    .limit(1);
+  const elapsed = row ? (Date.now() - row.windowStart.getTime()) / 1000 : windowSeconds;
+  if (!row || elapsed >= windowSeconds) return { allowed: true, remaining: limit, retryAfter: 0 };
+  return {
+    allowed: row.count < limit,
+    remaining: Math.max(0, limit - row.count),
+    retryAfter: Math.max(1, Math.ceil(windowSeconds - elapsed)),
+  };
 }
 
 /**
