@@ -3,10 +3,10 @@ import { after } from "next/server";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { findEventBySlug } from "@/lib/slugs";
-import { guests, media, users } from "@/lib/schema";
+import { guests, users } from "@/lib/schema";
 import { canUpload, canViewGallery } from "@/lib/access";
 import { eventPlan } from "@/lib/license";
 import { eventUsage } from "@/lib/usage";
@@ -22,6 +22,7 @@ import { toPublicEvent } from "@/lib/events";
 import { fetchGalleryMedia } from "@/lib/media";
 import { toGalleryMedia } from "@/lib/gallery-media";
 import { signMediaUrls } from "@/lib/media-urls";
+import { loadEventCover } from "@/lib/event-cover";
 import {
   canCustomizeGallery,
   canUseAlbums,
@@ -245,11 +246,7 @@ export default async function GuestEventPage({
     // AI-1. Not before a roll develops either, for the same reason.
     isOwner || !rollUndeveloped(event) ? galleryMoments(event, { isManager: isOwner }) : Promise.resolve([]),
     canCustomizeGallery(plan.key) && event.coverMediaId
-      ? db
-          .select()
-          .from(media)
-          .where(and(eq(media.id, event.coverMediaId), isNull(media.deletedAt)))
-          .limit(1)
+      ? loadEventCover(event, { isManager: isOwner, guestId: guestSession?.guestId ?? null }).then((row) => (row ? [row] : []))
       : Promise.resolve([]),
     // The same query and rule as the grid, narrowed to the one row, so a link
     // can never show what the grid would not.
@@ -268,8 +265,8 @@ export default async function GuestEventPage({
     (linkedRows.length > 0
       ? (await withViewerReactions(await toGalleryMedia(linkedRows, event.slug), event, viewerReactor))[0]
       : null);
-  // The cover is chosen by the host from the gallery, so whoever can see the
-  // gallery can see it. Signed like a tile, for the same reason. A video cover
+  // The cover passes the same rule as a tile (lib/event-cover.ts), and is
+  // signed like a tile for the same reason. A video cover
   // shows its poster; the route URL it used to get was a video handed to an
   // <img>, which rendered nothing.
   const coverUrls = coverRows[0] ? await signMediaUrls(coverRows[0]) : null;
