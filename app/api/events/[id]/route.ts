@@ -172,7 +172,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     );
   }
 
-  if (parsed.data.coverMediaId) {
+  // The look editor resends the current cover on every save; only a new choice is checked.
+  if (parsed.data.coverMediaId && parsed.data.coverMediaId !== event.coverMediaId) {
     const [cover] = await db
       .select({ id: media.id })
       .from(media)
@@ -182,6 +183,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           eq(media.eventId, id),
           eq(media.kind, "photo"),
           eq(media.status, "approved"),
+          eq(media.visibility, "gallery"),
+          eq(media.folderHidden, false),
+          isNull(media.deletedAt),
         ),
       )
       .limit(1);
