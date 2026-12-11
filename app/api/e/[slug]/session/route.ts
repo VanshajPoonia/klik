@@ -12,7 +12,7 @@ import { existingGuestFor } from "@/lib/guest-accounts";
 import { consentRecordId } from "@/lib/consent";
 import { LOCALES } from "@/lib/i18n/locale";
 import { eventLicenseState } from "@/lib/license";
-import { clientIp, consume, peek } from "@/lib/ratelimit";
+import { clientIp, consume, refund } from "@/lib/ratelimit";
 import { isRecapAvailable, normalizeEmail, RECAP_CONSENT_ID, recapDueAt } from "@/lib/recap";
 import { scheduleRecap } from "@/lib/jobs";
 import { reportError } from "@/lib/observability";
@@ -105,15 +105,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     if (!parsed.data.password || !event.passwordHash) {
       return NextResponse.json({ error: "Password required", code: "password_required" }, { status: 401 });
     }
-    // F-2: a gallery password is short, shared at a party, and was guessable
-    // as fast as anyone cared to try. Per IP and per event, so a whole venue
-    // behind one NAT address is not locked out by one person's typos, and a
-    // script cannot spread its guesses across many galleries from one address.
-    // Only wrong passwords are counted, so guests who know it are never turned away.
+    // F-2: per IP and per event. Charged before the check so guesses sent in parallel
+    // cannot all slip under the limit, and given back unless the guess was wrong, so a
+    // venue behind one address is never turned away by its own guests.
     const ipKey = `gallery-pw:ip:${clientIp(request)}`;
     const eventKey = `gallery-pw:event:${event.id}`;
-    const [ipLimit, eventLimit] = await Promise.all([peek(ipKey, 10, 60 * 60), peek(eventKey, 100, 60 * 60)]);
+    const giveBack = () => Promise.all([refund(ipKey), refund(eventKey)]);
+    const [ipLimit, eventLimit] = await Promise.all([consume(ipKey, 10, 60 * 60), consume(eventKey, 100, 60 * 60)]);
     if (!ipLimit.allowed || !eventLimit.allowed) {
+      await giveBack();
       const retryAfter = Math.max(
         ipLimit.allowed ? 0 : ipLimit.retryAfter,
         eventLimit.allowed ? 0 : eventLimit.retryAfter,
@@ -125,9 +125,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     }
     const valid = await bcrypt.compare(parsed.data.password, event.passwordHash);
     if (!valid) {
-      await Promise.all([consume(ipKey, 10, 60 * 60), consume(eventKey, 100, 60 * 60)]);
       return NextResponse.json({ error: "Incorrect password", code: "wrong_password" }, { status: 401 });
     }
+    await giveBack();
 
     const unlockToken = await signEventUnlock(event.id, event.accessVersion);
     response.cookies.set(eventUnlockCookieName(event.id), unlockToken, guestCookieOptions());

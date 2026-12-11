@@ -50,6 +50,21 @@ describe("a password gallery", () => {
     expect((await attempt(slug, PASSWORD, "198.51.100.8")).status).toBe(429);
   });
 
+  it("checks only ten guesses from one address sent all at once", async () => {
+    const slug = await passwordGallery();
+    const burst = await Promise.all(Array.from({ length: 40 }, (_, i) => attempt(slug, `guess-${i}`, "198.51.100.10")));
+    const statuses = burst.map((r) => r.status);
+    expect(statuses.filter((s) => s === 401)).toHaveLength(10);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(30);
+  });
+
+  it("does not let a stopped address use up the gallery's tries", async () => {
+    const slug = await passwordGallery();
+    for (let i = 0; i < 10; i++) await attempt(slug, `guess-${i}`, "198.51.100.11");
+    for (let i = 0; i < 95; i++) expect((await attempt(slug, `more-${i}`, "198.51.100.11")).status).toBe(429);
+    expect((await attempt(slug, PASSWORD, "203.0.113.5")).status).toBe(200);
+  });
+
   it("does not hold one address's wrong guesses against another", async () => {
     const slug = await passwordGallery();
     for (let i = 0; i < 10; i++) await attempt(slug, `guess-${i}`, "198.51.100.9");
