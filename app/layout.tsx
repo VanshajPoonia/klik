@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Fraunces } from "next/font/google";
 import { getAppUrl } from "@/lib/env";
+import { KLIK_DESCRIPTION } from "@/lib/structured-data";
 import { LOOK_FONT_VARIABLES } from "@/lib/look-fonts";
 import { SessionProvider } from "next-auth/react";
 import { ErrorReporting } from "@/components/error-reporting";
@@ -29,8 +30,7 @@ export const metadata: Metadata = {
     default: "Klik: Every phone in the room becomes a camera",
     template: "%s | Klik",
   },
-  description:
-    "Give your event a QR code. Guests scan it, upload photos and videos from their own phone, and watch one shared gallery fill up live. No app, no account.",
+  description: KLIK_DESCRIPTION,
 };
 
 export default function RootLayout({
