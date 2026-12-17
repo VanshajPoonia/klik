@@ -1,0 +1,31 @@
+# Klik
+
+> Every phone in the room becomes a camera. Give your event a QR code. Guests scan it, upload photos and videos from their own phone, and watch one shared gallery fill up live. No app, no account.
+
+Made by KreativVantage (https://www.kreativvantage.com).
+
+## How it works
+
+- Scan the code: point a phone at the QR on your sign, table card or screen.
+- Add a name, snap away: a first name is optional, then photos and videos straight from the phone.
+- Watch the album fill up: every upload lands in the shared gallery within seconds.
+
+## Plans
+
+- Klik Event: $39 one-time. Unlimited guests, photos and videos, 30-day upload window, 6-month gallery access, room for about 1,000 photos (25 GB).
+- Klik Premium: $89 one-time. Everything in Klik Event, 12-month upload window, room for about 5,000 photos (100 GB), co-hosts, live slideshow.
+- Klik Venue: $69 per month, 3-month minimum commitment, $690 annual option. Up to 5 active events per month and a venue dashboard.
+
+## Hosts stay in control
+
+- Public, password-protected or fully private galleries.
+- Approve every photo before it is public, or leave the gallery open.
+- Let guests download, or keep everything gallery-only.
+
+## Links
+
+- [Klik](https://klik.kreativvantage.com/)
+- [Create your event](https://klik.kreativvantage.com/signup)
+- [Privacy Policy](https://klik.kreativvantage.com/privacy)
+- [Terms](https://klik.kreativvantage.com/terms)
+- Contact: hello@klik.kreativvantage.com
