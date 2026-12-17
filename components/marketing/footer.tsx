@@ -26,7 +26,7 @@ export function Footer() {
           <span>
             Made by{" "}
             <Link
-              href="https://kreativvantage.com"
+              href="https://www.kreativvantage.com/"
               className="text-paper transition-colors hover:text-volt focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt"
             >
               Kreativvantage
