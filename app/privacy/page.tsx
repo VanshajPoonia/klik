@@ -19,6 +19,7 @@ import {
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: `How ${SERVICE_NAME} handles photos, guest data and account data.`,
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {

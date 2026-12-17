@@ -17,6 +17,7 @@ import {
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: `The agreement between you and ${LEGAL_ENTITY} for using ${SERVICE_NAME}.`,
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

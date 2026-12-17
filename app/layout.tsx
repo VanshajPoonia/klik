@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Fraunces } from "next/font/google";
+import { getAppUrl } from "@/lib/env";
 import { LOOK_FONT_VARIABLES } from "@/lib/look-fonts";
 import { SessionProvider } from "next-auth/react";
 import { ErrorReporting } from "@/components/error-reporting";
@@ -23,6 +24,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getAppUrl()),
   title: {
     default: "Klik: Every phone in the room becomes a camera",
     template: "%s | Klik",
